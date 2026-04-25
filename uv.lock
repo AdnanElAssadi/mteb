@@ -5224,7 +5224,7 @@ wheels = [
 
 [[package]]
 name = "mteb"
-version = "2.12.20"
+version = "2.12.25"
 source = { editable = "." }
 dependencies = [
     { name = "datasets" },
