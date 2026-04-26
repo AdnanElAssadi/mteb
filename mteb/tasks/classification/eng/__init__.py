@@ -65,6 +65,10 @@ from .food101_classification import Food101Classification
 from .frenk_en_classification import FrenkEnClassification, FrenkEnClassificationV2
 from .gtsrb_classification import GTSRBClassification
 from .hmdb51_classification import HMDB51Classification
+from .human_animal_cartoon import (
+    HumanAnimalCartoonVAClassification,
+    HumanAnimalCartoonVClassification,
+)
 from .hume_emotion_classification import HUMEEmotionClassification
 from .hume_toxic_conversations_classification import (
     HUMEToxicConversationsClassification,
@@ -207,6 +211,7 @@ from .poem_sentiment_classification import (
     PoemSentimentClassification,
     PoemSentimentClassificationV2,
 )
+from .ravdess_av_classification import RAVDESSAVClassification
 from .resisc45_classification import RESISC45Classification
 from .sds_eye_protection_classification import (
     SDSEyeProtectionClassification,
@@ -401,6 +406,8 @@ __all__ = [
     "HUMEEmotionClassification",
     "HUMEToxicConversationsClassification",
     "HUMETweetSentimentExtractionClassification",
+    "HumanAnimalCartoonVAClassification",
+    "HumanAnimalCartoonVClassification",
     "IEMOCAPEmotionClassification",
     "IEMOCAPGenderClassification",
     "Imagenet1kClassification",
@@ -462,6 +469,7 @@ __all__ = [
     "PersonalJurisdictionLegalBenchClassification",
     "PoemSentimentClassification",
     "PoemSentimentClassificationV2",
+    "RAVDESSAVClassification",
     "RESISC45Classification",
     "SCDBPAccountabilityLegalBenchClassification",
     "SCDBPAuditsLegalBenchClassification",
