@@ -202,7 +202,13 @@ class FramesCollator:
             num_frames: If set, select exactly this many frames uniformly
                 (fixed-sample mode).
         """
-        num_source_frames = video.metadata.num_frames
+        # Drop the last frame index because some container metadata over-counts
+        # by one (the final claimed frame fails to decode). Mirrors the fix
+        # applied in compute_video_hashes (PR #4625).
+        meta_num_frames = video.metadata.num_frames
+        num_source_frames = (
+            meta_num_frames - 1 if meta_num_frames else meta_num_frames
+        )
 
         if num_frames is None and fps is None:
             # No resampling: return all frames
@@ -219,13 +225,14 @@ class FramesCollator:
                 target = min(target, max_frames)
 
         if num_frames is not None and num_source_frames < target:
-            # Repeat frames to reach exactly ``num_frames``.
-            selected_frames = (
-                list(range(num_source_frames)) * ((target // num_source_frames) + 1)
-            )[:target]
-        else:
-            frame_step = max(1, num_source_frames // target)
-            selected_frames = list(range(0, num_source_frames, frame_step))[:target]
+            # Decode unique frames first, then tile the tensor to reach exactly
+            # ``num_frames``. Avoids passing non-monotonic indices to torchcodec
+            # (it cannot seek backwards in a sequential stream).
+            actual = video.get_frames_at(list(range(num_source_frames))).data
+            repeats = (target // num_source_frames) + 1
+            return actual.repeat(repeats, *([1] * (actual.ndim - 1)))[:target]
+        frame_step = max(1, num_source_frames // target)
+        selected_frames = list(range(0, num_source_frames, frame_step))[:target]
         return video.get_frames_at(selected_frames).data
 
 
