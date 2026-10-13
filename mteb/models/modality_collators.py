@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     import torch
     from torch.utils.data import DataLoader
     from torchcodec.decoders import VideoDecoder  # type: ignore[attr-defined]
+    from transformers import BatchFeature, ProcessorMixin
 
     from mteb.types import BatchedInput
 
@@ -234,6 +235,7 @@ class FramesCollator:
         max_frames: int | None = None,
         num_frames: int | None = None,
         min_frames: int = DEFAULT_MIN_FRAMES,
+        video_metadata: bool = False,
     ) -> None:
         """Initialize the collator.
 
@@ -247,6 +249,10 @@ class FramesCollator:
             num_frames: If set, use fixed-sample mode: always select this many
                 frames uniformly from the video.
             min_frames: Minimum number of frames in FPS-based sampling.
+            video_metadata: Return each video as ``{"array": frames,
+                "video_metadata": timing}`` so processors that encode time
+                (Qwen2.5-VL, Qwen3-VL) see the real frame timing, instead of
+                a bare frame tensor.
         """
         if num_frames is not None and fps is not None:
             raise ValueError(
@@ -257,19 +263,14 @@ class FramesCollator:
         self.max_frames = max_frames
         self.num_frames = num_frames
         self.min_frames = min_frames
+        self.video_metadata = video_metadata
 
     def __call__(self, inputs: list[dict[str, Any]]) -> BatchedInput:
         """Collate a batch of video inputs by resampling the video frames according to the specified parameters."""
         collated_inputs = []
         for row in inputs:
             # assign in place (no pop) to keep the dataset's column order
-            row["video"] = self.resample_video(
-                row["video"],
-                fps=self.fps,
-                max_frames=self.max_frames,
-                num_frames=self.num_frames,
-                min_frames=self.min_frames,
-            )
+            row["video"] = _sample_video(row["video"], self)
             collated_inputs.append(row)
         return cast(
             "BatchedInput",
@@ -284,7 +285,8 @@ class FramesCollator:
         max_frames: int | None = None,
         num_frames: int | None = None,
         min_frames: int = DEFAULT_MIN_FRAMES,
-    ) -> torch.Tensor:
+        return_metadata: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, dict[str, Any]]:
         """Resample a video input to a target number of frames.
 
         When both ``fps`` and ``num_frames`` are None, all frames are returned
@@ -298,6 +300,9 @@ class FramesCollator:
             num_frames: If set, select exactly this many frames uniformly
                 (fixed-sample mode).
             min_frames: Minimum number of frames in FPS-based sampling.
+            return_metadata: Also return the sampled frames' timing (source fps,
+                frame count, duration and indices), in the format of
+                transformers' ``VideoMetadata``.
         """
 
         def _indices(n_source: int) -> list[int]:
@@ -328,13 +333,25 @@ class FramesCollator:
         original_n = n
         while n > 0:
             try:
-                frames: torch.Tensor = video.get_frames_at(_indices(n)).data
+                indices = _indices(n)
+                frames: torch.Tensor = video.get_frames_at(indices).data
                 if n < original_n:
                     logger.warning(
                         "Dropped %d undecodable trailing frame(s) from video",
                         original_n - n,
                     )
-                return frames
+                if not return_metadata:
+                    return frames
+                duration = video.metadata.end_stream_seconds
+                source_fps = video.metadata.average_fps or (
+                    original_n / duration if duration else None
+                )
+                return frames, {
+                    "fps": source_fps,
+                    "total_num_frames": n,
+                    "duration": duration,
+                    "frames_indices": indices,
+                }
             except RuntimeError as e:
                 if "no more frames" not in str(e):
                     raise
@@ -358,6 +375,7 @@ class VideoCollator:
         num_frames: int | None = None,
         max_samples: int | None = None,
         min_frames: int = DEFAULT_MIN_FRAMES,
+        video_metadata: bool = False,
     ) -> None:
         """Initialize the collator.
 
@@ -368,11 +386,16 @@ class VideoCollator:
             num_frames: If set, use fixed-sample mode instead of FPS-based.
             max_samples: Maximum number of audio samples to keep. If None, no truncation.
             min_frames: Minimum number of frames in FPS-based sampling.
+            video_metadata: Return each video as ``{"array": frames,
+                "video_metadata": timing}`` so processors that encode time
+                (Qwen2.5-VL, Qwen3-VL) see the real frame timing, instead of
+                a bare frame tensor.
         """
         self.fps = fps
         self.max_frames = max_frames
         self.num_frames = num_frames
         self.min_frames = min_frames
+        self.video_metadata = video_metadata
         self.target_sampling_rate = target_sampling_rate
         self.max_samples = max_samples
 
@@ -382,13 +405,7 @@ class VideoCollator:
         for row in inputs:
             # rows can lack one modality (None) in mixed-modality datasets
             if row.get("video") is not None:
-                row["video"] = FramesCollator.resample_video(
-                    row["video"],
-                    fps=self.fps,
-                    max_frames=self.max_frames,
-                    num_frames=self.num_frames,
-                    min_frames=self.min_frames,
-                )
+                row["video"] = _sample_video(row["video"], self)
             if row.get("audio") is not None:
                 audio_array = AudioCollator.resample_audio(
                     row,
@@ -403,3 +420,70 @@ class VideoCollator:
             "BatchedInput",
             {key: [row[key] for row in collated_inputs] for key in collated_inputs[0]},
         )
+
+
+def _sample_video(
+    video: VideoDecoder, collator: FramesCollator | VideoCollator
+) -> torch.Tensor | dict[str, Any]:
+    """Sample a video with a collator's settings, with its timing if requested."""
+    sampled = FramesCollator.resample_video(
+        video,
+        fps=collator.fps,
+        max_frames=collator.max_frames,
+        num_frames=collator.num_frames,
+        min_frames=collator.min_frames,
+        return_metadata=collator.video_metadata,
+    )
+    if not collator.video_metadata:
+        return sampled
+    frames, metadata = sampled
+    return {"array": frames, "video_metadata": metadata}
+
+
+def video_seconds_per_grid(
+    processor: ProcessorMixin, metadata: list[dict[str, Any]], like: torch.Tensor
+) -> torch.Tensor:
+    """Seconds covered by each video's temporal patch, from its frame timing.
+
+    Replaces a Qwen-Omni processor's ``video_second_per_grid``, which assumes
+    one fixed fps for every video.
+    """
+    import torch
+    from transformers.video_utils import VideoMetadata
+
+    patch = processor.video_processor.temporal_patch_size
+    steps = [patch / VideoMetadata(**m).sampled_fps for m in metadata]
+    return torch.tensor(steps, dtype=like.dtype, device=like.device)
+
+
+def use_video_timing(processor: ProcessorMixin) -> None:
+    """Make a Qwen2.5-Omni / Qwen3-Omni processor time each video by its metadata.
+
+    These processors take a single ``fps`` per call (default 2.0 / 1.0) for the
+    video's temporal positions and ignore ``video_metadata``. Frames sampled with
+    a frame cap, a frame floor or from low-fps sources have a different real
+    rate, so the time step per frame group is recomputed from each video's
+    metadata after the call. Only valid without ``use_audio_in_video``, where
+    the prompt does not depend on the time step.
+    """
+    cls = type(processor)
+    if getattr(cls, "_mteb_video_timing", False):
+        return
+    base_call = cls.__call__
+
+    def __call__(  # noqa: N807
+        self: ProcessorMixin, *args: Any, **kwargs: Any
+    ) -> BatchFeature:
+        metadata = kwargs.get("video_metadata") or (
+            kwargs.get("videos_kwargs") or {}
+        ).get("video_metadata")
+        out = base_call(self, *args, **kwargs)
+        if metadata and "video_second_per_grid" in out:
+            out["video_second_per_grid"] = video_seconds_per_grid(
+                self, metadata, out["video_second_per_grid"]
+            )
+        return out
+
+    processor.__class__ = type(
+        cls.__name__, (cls,), {"__call__": __call__, "_mteb_video_timing": True}
+    )

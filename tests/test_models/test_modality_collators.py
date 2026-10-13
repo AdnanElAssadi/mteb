@@ -12,6 +12,7 @@ from mteb.models.modality_collators import (
     VideoCollator,
     seconds_to_samples,
     single_clip_dataloader,
+    use_video_timing,
 )
 
 
@@ -20,7 +21,9 @@ class _StubDecoder:
 
     def __init__(self, num_frames: int, seconds: float) -> None:
         self.metadata = SimpleNamespace(
-            num_frames=num_frames, end_stream_seconds=seconds
+            num_frames=num_frames,
+            end_stream_seconds=seconds,
+            average_fps=num_frames / seconds,
         )
 
     def get_frames_at(self, indices: list[int]) -> SimpleNamespace:
@@ -116,3 +119,38 @@ def test_video_collator_skips_missing_modalities() -> None:
     assert batch["video"][0] == [0, 3]
     assert batch["audio"][0] is None
     assert batch["video"][1] is None
+
+
+def test_frames_collator_returns_video_timing() -> None:
+    """With video_metadata, each video carries its sampled frames' real timing."""
+    collator = FramesCollator(fps=1.0, max_frames=4, video_metadata=True)
+    video = collator([{"video": _StubDecoder(300, seconds=10.0)}])["video"][0]
+    assert video["array"] == [0, 100, 199, 299]
+    assert video["video_metadata"] == {
+        "fps": 30.0,
+        "total_num_frames": 300,
+        "duration": 10.0,
+        "frames_indices": [0, 100, 199, 299],
+    }
+
+
+def test_use_video_timing_sets_seconds_per_grid() -> None:
+    """Omni processors time every video at one fps; the helper uses each video's own."""
+    torch = pytest.importorskip("torch")
+
+    class _OmniProcessor:
+        video_processor = SimpleNamespace(temporal_patch_size=2)
+
+        def __call__(self, **kwargs: object) -> dict[str, object]:
+            return {"video_second_per_grid": torch.tensor([1.0, 1.0])}
+
+    processor = _OmniProcessor()
+    use_video_timing(processor)
+    metadata = [
+        # 4 frames over 10 s: 0.4 fps -> 5 s per pair of frames
+        {"fps": 30.0, "total_num_frames": 300, "frames_indices": [0, 100, 199, 299]},
+        # 4 frames from a 2 fps clip of 4 frames
+        {"fps": 2.0, "total_num_frames": 4, "frames_indices": [0, 1, 2, 3]},
+    ]
+    out = processor(videos_kwargs={"video_metadata": metadata})
+    assert out["video_second_per_grid"].tolist() == pytest.approx([5.0, 1.0])

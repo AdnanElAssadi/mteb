@@ -92,6 +92,7 @@ def _setup_modality_collator(
     target_sampling_rate: int | None,
     max_samples: int | None,
     min_frames: int = 1,
+    video_metadata: bool = False,
 ) -> bool:
     """Attach a VideoCollator/AudioCollator to ``inputs`` if needed.
 
@@ -111,6 +112,7 @@ def _setup_modality_collator(
             num_frames=num_frames,
             max_samples=max_samples,
             min_frames=min_frames,
+            video_metadata=video_metadata,
         )
     elif has_audio:
         from mteb.models.modality_collators import AudioCollator
@@ -389,6 +391,8 @@ class SentenceTransformerEncoderWrapper(AbsEncoder):
         num_frames: int | None = None,
         target_sampling_rate: int | None = None,
         max_samples: int | None = None,
+        min_frames: int = 1,
+        video_metadata: bool = False,
         **kwargs: Any,
     ) -> None:
         """Wrapper for SentenceTransformer models.
@@ -407,6 +411,8 @@ class SentenceTransformerEncoderWrapper(AbsEncoder):
             num_frames: If set, use fixed-sample mode instead of FPS-based (multimodal inputs only).
             target_sampling_rate: Sampling rate to resample audio to (multimodal inputs only). Defaults to 16000 when an audio/video collator is applied.
             max_samples: Maximum number of audio samples to keep (multimodal inputs only).
+            min_frames: Minimum number of video frames in FPS mode (multimodal inputs only).
+            video_metadata: Pass each video's frame timing to the processor (multimodal inputs only).
             **kwargs: Additional arguments to pass to the SentenceTransformer model.
         """
         from sentence_transformers import SentenceTransformer
@@ -449,6 +455,8 @@ class SentenceTransformerEncoderWrapper(AbsEncoder):
         self.num_frames = num_frames
         self.target_sampling_rate = target_sampling_rate
         self.max_samples = max_samples
+        self.min_frames = min_frames
+        self.video_metadata = video_metadata
 
     def similarity(self, embeddings1: Array, embeddings2: Array) -> Array:
         """Compute the similarity between two collections of embeddings."""
@@ -503,6 +511,8 @@ class SentenceTransformerEncoderWrapper(AbsEncoder):
             num_frames=self.num_frames,
             target_sampling_rate=self.target_sampling_rate,
             max_samples=self.max_samples,
+            min_frames=self.min_frames,
+            video_metadata=self.video_metadata,
         )
         from sentence_transformers import __version__ as st_version
 
@@ -569,6 +579,7 @@ class CrossEncoderWrapper:
         min_frames: int = 1,
         target_sampling_rate: int | None = None,
         max_samples: int | None = None,
+        video_metadata: bool = False,
         **kwargs: Any,
     ) -> None:
         from sentence_transformers import CrossEncoder
@@ -593,6 +604,7 @@ class CrossEncoderWrapper:
         self.min_frames = min_frames
         self.target_sampling_rate = target_sampling_rate
         self.max_samples = max_samples
+        self.video_metadata = video_metadata
 
     def _iter_inputs(
         self,
@@ -613,6 +625,7 @@ class CrossEncoderWrapper:
             target_sampling_rate=self.target_sampling_rate,
             max_samples=self.max_samples,
             min_frames=self.min_frames,
+            video_metadata=self.video_metadata,
         )
         for batch in loader:
             if not is_multimodal:
