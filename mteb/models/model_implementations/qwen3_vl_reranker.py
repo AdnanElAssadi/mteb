@@ -109,6 +109,9 @@ class Qwen3VLRerankerWrapper(CrossEncoderWrapper):
             # at least 4 frames: FPS_MIN_FRAMES of qwen-vl-utils, which the official
             # script samples with; the processor fails on a single frame
             min_frames=4,
+            # real frame timing: without it the processor assumes 24 fps for the
+            # timestamps it writes into the prompt
+            video_metadata=True,
             **kwargs,
         )
         self.use_instructions = use_instructions

@@ -208,6 +208,9 @@ class BidirLMOmniEncoder(AbsEncoder):
                 max_samples=self.max_samples,
                 # min_frames=4: the checkpoint's own video config
                 min_frames=4,
+                # real frame timing: without it the processor assumes 24 fps for
+                # the timestamps it writes into the prompt
+                video_metadata=True,
             )
         elif has_audio:
             inputs.collate_fn = AudioCollator(

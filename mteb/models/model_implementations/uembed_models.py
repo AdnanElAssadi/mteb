@@ -303,8 +303,7 @@ class _UEmbedInference:
 
     def _format_model_input(
         self, item: dict[str, Any]
-    ) -> tuple[list[dict[str, Any]], list[Image.Image], list[torch.Tensor]]:
-        import torch
+    ) -> tuple[list[dict[str, Any]], list[Image.Image], list[dict[str, Any]]]:
         from PIL import Image
 
         instruction = self._format_instruction(item.get("instruction"))
@@ -335,9 +334,9 @@ class _UEmbedInference:
             content.append({"type": "text", "text": "NULL"})
             return conversation, [], []
 
-        video_frames: list[torch.Tensor] = []
+        video_frames: list[dict[str, Any]] = []
         for video_item in videos:
-            if not isinstance(video_item, torch.Tensor):
+            if not isinstance(video_item, dict):
                 raise TypeError(f"Unrecognized video type: {type(video_item)}")
             content.append({"type": "video"})
             video_frames.append(video_item)
@@ -369,10 +368,8 @@ class _UEmbedInference:
         self,
         conversations: list[list[dict[str, Any]]],
         images: list[Image.Image],
-        videos: list[torch.Tensor],
+        videos: list[dict[str, Any]],
     ) -> dict[str, torch.Tensor]:
-        from transformers.video_utils import VideoMetadata
-
         text = self.processor.apply_chat_template(
             conversations,
             add_generation_prompt=True,
@@ -381,17 +378,16 @@ class _UEmbedInference:
         # frames are sized as UEmbed sizes a frame list (qwen-vl-utils with
         # total_pixels), then passed with do_resize=False; the video processor's
         # own size would ignore the budget
-        videos = [self._resize_video(video) for video in videos]
-        # Qwen3-VL renders frame timestamps into the prompt, so report the rate
-        # VideoCollator sampled at rather than let the processor assume 24 fps.
-        video_metadata = [
-            VideoMetadata(
-                total_num_frames=len(video),
-                fps=self.fps,
-                frames_indices=list(range(len(video))),
-            )
-            for video in videos
-        ]
+        # Qwen3-VL renders frame timestamps into the prompt, so pass the sampled
+        # frames' real timing; frames padded to an even count repeat the last index
+        frames, video_metadata = [], []
+        for video in videos:
+            clip = self._resize_video(video["array"])
+            idx = list(video["video_metadata"]["frames_indices"])
+            idx += [idx[-1]] * (len(clip) - len(idx))
+            frames.append(clip)
+            video_metadata.append(video["video_metadata"] | {"frames_indices": idx})
+        videos = frames
 
         inputs = self.processor(
             text=text,
@@ -456,7 +452,7 @@ class _UEmbedInference:
         with torch.no_grad():
             conversations = []
             images: list[Image.Image] = []
-            videos: list[torch.Tensor] = []
+            videos: list[dict[str, Any]] = []
             for item in items:
                 conversation, item_images, item_videos = self._format_model_input(item)
                 conversations.append(conversation)
@@ -624,6 +620,7 @@ class UEmbedEncoder(AbsEncoder):
                 # at least 4 frames: FPS_MIN_FRAMES of qwen-vl-utils, which UEmbed's
                 # code samples with; the processor fails on a single frame
                 min_frames=4,
+                video_metadata=True,
             )
 
         batches: list[torch.Tensor] = []

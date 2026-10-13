@@ -116,6 +116,10 @@ class GVEWrapper(AbsEncoder):
                     fps=self.fps,
                     max_frames=self.max_frames,
                     num_frames=self.num_frames,
+                    # at least 4 frames: qwen-vl-utils' FPS_MIN_FRAMES
+                    min_frames=4,
+                    # real frame timing: without it Qwen2.5-VL assumes 24 fps
+                    video_metadata=True,
                 )
 
             all_embeddings = []
@@ -157,8 +161,13 @@ class GVEWrapper(AbsEncoder):
                 processed = self.processor(
                     text=prompts,
                     images=image_inputs or None,
-                    videos=video_inputs or None,
-                    videos_kwargs=self.videos_kwargs,
+                    videos=[v["array"] for v in video_inputs] or None,
+                    videos_kwargs=self.videos_kwargs
+                    | (
+                        {"video_metadata": [v["video_metadata"] for v in video_inputs]}
+                        if video_inputs
+                        else {}
+                    ),
                     padding=True,
                     truncation=True,
                     max_length=self.max_length,
