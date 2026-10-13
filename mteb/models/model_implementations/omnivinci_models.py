@@ -187,6 +187,8 @@ class OmniVinciWrapper(AbsEncoder):
 
             outputs = self.model(
                 input_ids=inputs.input_ids.to(self.device),
+                # without it, left padding is embedded as real tokens in batches
+                attention_mask=inputs.attention_mask.to(self.device),
                 media=getattr(inputs, "media", None),
                 media_config=getattr(inputs, "media_config", None),
                 output_hidden_states=True,
