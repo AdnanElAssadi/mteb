@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from mteb.models.modality_collators import use_video_timing
 from mteb.models.model_implementations.colpali_models import COLPALI_TRAINING_DATA
 from mteb.models.model_meta import (
     ModelMeta,
@@ -76,11 +77,16 @@ class TevatronOmniEmbedWrapper(SentenceTransformerEncoderWrapper):
             max_frames=max_frames,
             num_frames=num_frames,
             max_samples=max_samples,
+            # at least 4 frames: qwen-omni-utils' FPS_MIN_FRAMES
+            min_frames=4,
+            video_metadata=True,
             **kwargs,
         )
         self.target_sampling_rate = self.model[
             0
         ].processor.feature_extractor.sampling_rate
+        # the processor times videos at one fixed fps; use each video's real timing
+        use_video_timing(self.model[0].processor)
         self.model[0].processing_kwargs.update(
             {
                 "video": {

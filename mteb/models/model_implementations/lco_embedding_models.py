@@ -7,7 +7,11 @@ from tqdm.auto import tqdm
 
 from mteb.models import ModelMeta
 from mteb.models.abs_encoder import AbsEncoder
-from mteb.models.modality_collators import AudioCollator, VideoCollator
+from mteb.models.modality_collators import (
+    AudioCollator,
+    VideoCollator,
+    video_seconds_per_grid,
+)
 from mteb.types import OutputDType
 
 if TYPE_CHECKING:
@@ -135,6 +139,9 @@ class LCOEmbedding(AbsEncoder):
                     max_frames=self.max_frames,
                     num_frames=self.num_frames,
                     max_samples=self.max_audio_length,
+                    # at least 4 frames: qwen-omni-utils' FPS_MIN_FRAMES
+                    min_frames=4,
+                    video_metadata=True,
                 )
             elif has_audio:
                 inputs.collate_fn = AudioCollator(
@@ -154,7 +161,7 @@ class LCOEmbedding(AbsEncoder):
                     for msg in messages
                 ]
 
-                videos = batch.get("video")
+                videos = [v for v in batch.get("video") or [] if v is not None]
                 images = batch.get("image")
                 audios = batch.get("audio")
                 if audios:
@@ -167,7 +174,7 @@ class LCOEmbedding(AbsEncoder):
                     text=texts,
                     audio=audios or None,
                     images=images or None,
-                    videos=videos or None,
+                    videos=[v["array"] for v in videos] or None,
                     padding=True,
                     return_tensors="pt",
                     videos_kwargs={
@@ -175,7 +182,15 @@ class LCOEmbedding(AbsEncoder):
                         "use_audio_in_video": False,
                     },
                     audio_kwargs={"max_length": self.max_audio_length},
-                ).to(self.device)
+                )
+                if videos:
+                    # the processor times every video at one fixed fps
+                    model_inputs["video_second_per_grid"] = video_seconds_per_grid(
+                        self.processor,
+                        [v["video_metadata"] for v in videos],
+                        model_inputs["video_second_per_grid"],
+                    )
+                model_inputs = model_inputs.to(self.device)
 
                 outputs = self.model(
                     **model_inputs, output_hidden_states=True, return_dict=True

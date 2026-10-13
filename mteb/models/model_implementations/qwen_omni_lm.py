@@ -9,6 +9,7 @@ from mteb.models.modality_collators import (
     AudioCollator,
     VideoCollator,
     single_clip_dataloader,
+    video_seconds_per_grid,
 )
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.types import OutputDType
@@ -141,6 +142,9 @@ class QwenOmniWrapper(AbsEncoder):
                     max_frames=self.max_frames,
                     num_frames=self.num_frames,
                     max_samples=self.max_samples,
+                    # at least 4 frames: qwen-omni-utils' FPS_MIN_FRAMES
+                    min_frames=4,
+                    video_metadata=True,
                 )
             elif has_audio:
                 inputs.collate_fn = AudioCollator(
@@ -165,7 +169,7 @@ class QwenOmniWrapper(AbsEncoder):
                     for msg in messages
                 ]
 
-                videos = batch.get("video")
+                videos = [v for v in batch.get("video") or [] if v is not None]
                 images = batch.get("image")
                 audios = batch.get("audio")
                 if audios:
@@ -178,7 +182,7 @@ class QwenOmniWrapper(AbsEncoder):
                     text=texts,
                     audio=audios or None,
                     images=images or None,
-                    videos=videos or None,
+                    videos=[v["array"] for v in videos] or None,
                     padding=True,
                     return_tensors="pt",
                     videos_kwargs={
@@ -186,7 +190,15 @@ class QwenOmniWrapper(AbsEncoder):
                         "use_audio_in_video": False,
                     },
                     audio_kwargs={"max_length": self.max_samples},
-                ).to(self.device, dtype=torch.bfloat16)
+                )
+                if videos:
+                    # the processor times every video at one fixed fps
+                    model_inputs["video_second_per_grid"] = video_seconds_per_grid(
+                        self.processor,
+                        [v["video_metadata"] for v in videos],
+                        model_inputs["video_second_per_grid"],
+                    )
+                model_inputs = model_inputs.to(self.device, dtype=torch.bfloat16)
 
                 outputs = self.model(
                     **model_inputs, output_hidden_states=True, return_dict=True

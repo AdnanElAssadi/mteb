@@ -6,7 +6,11 @@ from typing import TYPE_CHECKING, Any
 from tqdm.auto import tqdm
 
 from mteb.models.abs_encoder import AbsEncoder
-from mteb.models.modality_collators import AudioCollator, VideoCollator
+from mteb.models.modality_collators import (
+    AudioCollator,
+    VideoCollator,
+    video_seconds_per_grid,
+)
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.types import OutputDType
 
@@ -397,6 +401,9 @@ class ColQwen2_5OmniWrapper(ColPaliEngineWrapper):  # noqa: N801
                 max_frames=self.max_frames,
                 num_frames=self.num_frames,
                 max_samples=self.max_audio_length,
+                # at least 4 frames: the Qwen2.5-Omni video processor's min_frames
+                min_frames=4,
+                video_metadata=True,
             )
         elif "audio" in features:
             inputs.collate_fn = AudioCollator(
@@ -463,8 +470,13 @@ class ColQwen2_5OmniWrapper(ColPaliEngineWrapper):  # noqa: N801
     def get_video_embeddings(
         self, videos: DataLoader[BatchedInput], batch_size: int = 32, **kwargs: Any
     ) -> Array:
-        def _process(clip: torch.Tensor) -> Mapping[str, torch.Tensor]:
-            return self.processor.process_videos([clip])
+        def _process(clip: dict[str, Any]) -> Mapping[str, torch.Tensor]:
+            out = self.processor.process_videos([clip["array"]])
+            # the processor times every video at 2 fps; use the clip's real timing
+            out["video_second_per_grid"] = video_seconds_per_grid(
+                self.processor, [clip["video_metadata"]], out["video_second_per_grid"]
+            )
+            return out
 
         return self._encode_batches(videos, "video", _process, "Encoding video")
 

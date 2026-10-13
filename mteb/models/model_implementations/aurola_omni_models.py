@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from mteb.models.modality_collators import use_video_timing
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.models.sentence_transformer_wrapper import (
     SentenceTransformerEncoderWrapper,
@@ -43,11 +44,16 @@ class AuroLAOmniWrapper(SentenceTransformerEncoderWrapper):
             max_frames=max_frames,
             num_frames=num_frames,
             max_samples=max_samples,
+            # at least 4 frames: qwen-omni-utils' FPS_MIN_FRAMES
+            min_frames=4,
+            video_metadata=True,
             **kwargs,
         )
         self.target_sampling_rate = self.model[
             0
         ].processor.feature_extractor.sampling_rate
+        # the processor times videos at one fixed fps; use each video's real timing
+        use_video_timing(self.model[0].processor)
         # the card caps video only; images keep the checkpoint's own limit
         self.model[0].processing_kwargs.update(
             {
