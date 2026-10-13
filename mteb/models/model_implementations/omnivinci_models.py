@@ -86,16 +86,37 @@ class OmniVinciWrapper(AbsEncoder):
         self.processor.config.load_audio_in_video = False
 
     @staticmethod
-    def _save_frames_as_video(frames: torch.Tensor) -> str:
-        """Write a ``(T, C, H, W)`` uint8 tensor to a temporary MP4 file."""
-        import torchvision
+    def _save_frames_as_video(video: dict[str, Any]) -> str:
+        """Write sampled frames to a temporary MP4 that plays at their real rate.
+
+        OmniVinci's loader times each frame as index / container fps and feeds
+        these times to its time embeddings, so the file's frame rate must match
+        how far apart the frames are in the source video. PyAV takes a
+        fractional rate; torchvision's write_video rounds it to an integer.
+        """
+        from fractions import Fraction
+
+        import av
+
+        frames = video["array"].permute(0, 2, 3, 1).contiguous().numpy()
+        timing = video["video_metadata"]
+        idx = timing["frames_indices"]
+        span = (idx[-1] - idx[0]) / timing["fps"]
+        fps = (len(idx) - 1) / span if len(idx) > 1 and span > 0 else timing["fps"]
 
         fd, path = tempfile.mkstemp(suffix=".mp4")
         os.close(fd)
-        # torchvision.io.write_video expects (T, H, W, C) uint8
-        torchvision.io.write_video(
-            path, frames.permute(0, 2, 3, 1).contiguous(), fps=24
-        )
+        with av.open(path, mode="w") as container:
+            stream = container.add_stream(
+                "libx264", rate=Fraction(fps).limit_denominator(10_000)
+            )
+            stream.width, stream.height = frames.shape[2], frames.shape[1]
+            stream.pix_fmt = "yuv420p"
+            for frame in frames:
+                container.mux(
+                    stream.encode(av.VideoFrame.from_ndarray(frame, format="rgb24"))
+                )
+            container.mux(stream.encode())
         return path
 
     @staticmethod
@@ -224,6 +245,7 @@ class OmniVinciWrapper(AbsEncoder):
                     target_sampling_rate=self.AUDIO_SAMPLING_RATE,
                     num_frames=self.num_frames,
                     max_samples=self.max_audio_samples,
+                    video_metadata=True,
                 )
                 if has_audio:
                     inputs = single_clip_dataloader(
@@ -276,6 +298,6 @@ omnivinci = ModelMeta(
     # the remote code needs transformers 4.46 plus packages mteb does not ship
     # (openai-whisper, kaldiio, decord, s2wrapper from git); see the model card
     # https://huggingface.co/nvidia/omnivinci
-    extra_requirements_groups=["audio", "video", "transformers-v4"],
+    extra_requirements_groups=["audio", "video", "transformers-v4", "av"],
     output_dtypes=OutputDType.FLOAT16,
 )

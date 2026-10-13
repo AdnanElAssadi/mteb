@@ -107,18 +107,45 @@ class FusionEmbeddingWrapper(AbsEncoder):
         # The video path is the frozen base model's own encode path, exposed by
         # the remote code. VideoCollator supplies decoded [T, C, H, W] uint8
         # frame tensors (torchcodec), which embed_video consumes directly.
+        import sys
+
         import torch
+
+        # For a frame tensor the remote _v_prepare reports fps=2.0 and indices
+        # 0..n-1 whatever the real timing; for a file path it reports the real
+        # timing. Give it the sampled frames' real timing.
+        remote = sys.modules[type(self.model).__module__]
+        base_prepare = remote._v_prepare
+
+        def embed(clip: dict[str, Any]) -> torch.Tensor:
+            timing = clip["video_metadata"]
+
+            def prepare(
+                video: torch.Tensor, fps: float | None, max_frames: int | None
+            ) -> tuple[torch.Tensor, dict[str, Any]]:
+                frames, metadata = base_prepare(video, fps, max_frames)
+                # frames padded to an even count repeat the last index
+                idx = list(timing["frames_indices"])
+                idx += [idx[-1]] * (len(frames) - len(idx))
+                return frames, metadata | {
+                    "fps": timing["fps"],
+                    "frames_indices": idx,
+                    "total_num_frames": timing["total_num_frames"],
+                }
+
+            remote._v_prepare = prepare
+            try:
+                return self.model.embed_video(
+                    clip["array"], max_frames=self.video_num_frames
+                )
+            finally:
+                remote._v_prepare = base_prepare
 
         embeddings = []
 
         for batch in tqdm(inputs, disable=not show_progress_bar, desc="Video Encoding"):
             with torch.no_grad():
-                batch_embeddings = torch.stack(
-                    [
-                        self.model.embed_video(video, max_frames=self.video_num_frames)
-                        for video in batch["video"]
-                    ]
-                )
+                batch_embeddings = torch.stack([embed(clip) for clip in batch["video"]])
 
             embeddings.append(batch_embeddings.float().cpu().numpy())
 
@@ -193,6 +220,9 @@ class FusionEmbeddingWrapper(AbsEncoder):
                     target_sampling_rate=self.sampling_rate,
                     fps=self.video_fps,
                     max_frames=self.video_num_frames,
+                    # at least 4 frames: the remote path loader's _V_FPS_MIN_FRAMES
+                    min_frames=4,
+                    video_metadata=True,
                 )
             elif modality == "audio":
                 inputs.collate_fn = AudioCollator(
