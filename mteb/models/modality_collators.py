@@ -431,10 +431,10 @@ def _sample_video(
         min_frames=collator.min_frames,
         return_metadata=collator.video_metadata,
     )
-    if not collator.video_metadata:
-        return sampled
-    frames, metadata = sampled
-    return {"array": frames, "video_metadata": metadata}
+    if isinstance(sampled, tuple):
+        frames, metadata = sampled
+        return {"array": frames, "video_metadata": metadata}
+    return sampled
 
 
 def sampled_frame_rate(metadata: dict[str, Any]) -> float:
