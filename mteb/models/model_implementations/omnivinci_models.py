@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING, Any
 from tqdm.auto import tqdm
 
 from mteb.models.abs_encoder import AbsEncoder
-from mteb.models.modality_collators import VideoCollator, single_clip_dataloader
+from mteb.models.modality_collators import (
+    VideoCollator,
+    sampled_frame_rate,
+    single_clip_dataloader,
+)
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.types import OutputDType
 
@@ -86,21 +90,40 @@ class OmniVinciWrapper(AbsEncoder):
         self.processor.config.load_audio_in_video = False
 
     @staticmethod
-    def _save_frames_as_video(frames: torch.Tensor) -> str:
-        """Write a ``(T, C, H, W)`` uint8 tensor to a temporary MP4 file."""
-        import torchvision
+    def _save_frames_as_video(video: dict[str, Any]) -> str:
+        """Write sampled frames to a temporary MP4 that plays at their real rate.
+
+        OmniVinci's loader times each frame as index / container fps and feeds
+        these times to its time embeddings, so the file must play at the
+        frames' real spacing (it was a fixed 24 fps). PyAV takes a fractional
+        rate; torchvision's write_video rounds it to an integer.
+        """
+        from fractions import Fraction
+
+        import av
         from torch.nn import functional as F
 
+        frames = video["array"]
         # H.264 (yuv420p) needs even dimensions, e.g. NExT-QA has 500x375 clips
         pad_h, pad_w = frames.shape[2] % 2, frames.shape[3] % 2
         if pad_h or pad_w:
             frames = F.pad(frames, (0, pad_w, 0, pad_h), mode="replicate")
+        frames = frames.permute(0, 2, 3, 1).contiguous().numpy()
+        rate = Fraction(sampled_frame_rate(video["video_metadata"])).limit_denominator(
+            1000
+        )
+
         fd, path = tempfile.mkstemp(suffix=".mp4")
         os.close(fd)
-        # torchvision.io.write_video expects (T, H, W, C) uint8
-        torchvision.io.write_video(
-            path, frames.permute(0, 2, 3, 1).contiguous(), fps=24
-        )
+        with av.open(path, mode="w") as container:
+            stream = container.add_stream("libx264", rate=rate)
+            stream.width, stream.height = frames.shape[2], frames.shape[1]
+            stream.pix_fmt = "yuv420p"
+            for frame in frames:
+                container.mux(
+                    stream.encode(av.VideoFrame.from_ndarray(frame, format="rgb24"))
+                )
+            container.mux(stream.encode())
         return path
 
     @staticmethod
@@ -227,6 +250,7 @@ class OmniVinciWrapper(AbsEncoder):
                     target_sampling_rate=self.AUDIO_SAMPLING_RATE,
                     num_frames=self.num_frames,
                     max_samples=self.max_audio_samples,
+                    video_metadata=True,
                 )
             # the remote processor's pad_fn cuts the padding to the sequence's own
             # length, so a batch with a sequence under half the longest crashes
@@ -281,6 +305,6 @@ omnivinci = ModelMeta(
     # the remote code needs transformers 4.46 plus packages mteb does not ship
     # (openai-whisper, kaldiio, decord, s2wrapper from git); see the model card
     # https://huggingface.co/nvidia/omnivinci
-    extra_requirements_groups=["audio", "video", "transformers-v4"],
+    extra_requirements_groups=["audio", "video", "transformers-v4", "av"],
     output_dtypes=OutputDType.FLOAT16,
 )
