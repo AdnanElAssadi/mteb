@@ -502,11 +502,7 @@ class ColQwen2_5OmniWrapper(ColPaliEngineWrapper):  # noqa: N801
                 return_tensors="pt",
                 padding=True,
                 use_audio_in_video=False,
-                videos_kwargs={
-                    "size": dict(self.processor.video_processor.size),
-                    # the rate frames were sampled at; the processor assumes 2 fps
-                    "fps": self.fps,
-                },
+                videos_kwargs={"size": dict(self.processor.video_processor.size)},
             )
 
         return self._encode_batches(videos, "video", _process, "Encoding video")
