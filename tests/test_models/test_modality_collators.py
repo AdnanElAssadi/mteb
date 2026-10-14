@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from fractions import Fraction
 from types import SimpleNamespace
 
 import pytest
@@ -10,6 +11,7 @@ from mteb.models.modality_collators import (
     AudioCollator,
     FramesCollator,
     VideoCollator,
+    sampled_frame_rate,
     seconds_to_samples,
     single_clip_dataloader,
     use_video_timing,
@@ -154,3 +156,13 @@ def test_use_video_timing_sets_seconds_per_grid() -> None:
     ]
     out = processor(videos_kwargs={"video_metadata": metadata})
     assert out["video_second_per_grid"].tolist() == pytest.approx([5.0, 1.0])
+
+
+def test_sampled_frame_rate_spans_the_source_clip() -> None:
+    """A file of sampled frames written at this rate lasts as long as the source."""
+    # 4 frames 99.67 source frames apart at 30 fps: one frame every 3.32 s
+    metadata = {"fps": 30.0, "frames_indices": [0, 100, 199, 299]}
+    rate = sampled_frame_rate(metadata)
+    assert rate == pytest.approx(3 / (299 / 30), rel=1e-3)
+    # a simple fraction, which video encoders handle without dropping frames
+    assert rate == float(Fraction(rate).limit_denominator(1000))

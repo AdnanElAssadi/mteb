@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING, Any
 from tqdm.auto import tqdm
 
 from mteb.models.abs_encoder import AbsEncoder
-from mteb.models.modality_collators import VideoCollator, single_clip_dataloader
+from mteb.models.modality_collators import (
+    VideoCollator,
+    sampled_frame_rate,
+    single_clip_dataloader,
+)
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.types import OutputDType
 
@@ -99,10 +103,7 @@ class OmniVinciWrapper(AbsEncoder):
         import av
 
         frames = video["array"].permute(0, 2, 3, 1).contiguous().numpy()
-        timing = video["video_metadata"]
-        idx = timing["frames_indices"]
-        span = (idx[-1] - idx[0]) / timing["fps"]
-        fps = (len(idx) - 1) / span if len(idx) > 1 and span > 0 else timing["fps"]
+        fps = sampled_frame_rate(video["video_metadata"])
 
         fd, path = tempfile.mkstemp(suffix=".mp4")
         os.close(fd)

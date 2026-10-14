@@ -440,6 +440,21 @@ def _sample_video(
     return {"array": frames, "video_metadata": metadata}
 
 
+def sampled_frame_rate(metadata: dict[str, Any]) -> float:
+    """Frame rate at which sampled frames play back at their real spacing.
+
+    For writing sampled frames to a video file (OmniVinci, Gemini), so the
+    file lasts as long as the source clip.
+    """
+    from fractions import Fraction
+
+    idx = metadata["frames_indices"]
+    span = (idx[-1] - idx[0]) / metadata["fps"]
+    rate = (len(idx) - 1) / span if len(idx) > 1 and span > 0 else metadata["fps"]
+    # a simple fraction: video encoders drop frames at rates like 0.96704408...
+    return float(Fraction(rate).limit_denominator(1000))
+
+
 def video_seconds_per_grid(
     processor: ProcessorMixin, metadata: list[dict[str, Any]], like: torch.Tensor
 ) -> torch.Tensor:
