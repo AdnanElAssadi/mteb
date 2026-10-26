@@ -1,8 +1,10 @@
 """Test if the metadata of all tasks is filled and valid."""
 
+from collections.abc import Mapping
+
 import pytest
 
-from mteb.abstasks import AbsTask, AbsTaskRetrieval
+from mteb.abstasks import AbsTask, AbsTaskPairClassification, AbsTaskRetrieval
 from mteb.get_tasks import get_tasks
 
 # Historic datasets without filled metadata. Do NOT add new datasets to this list.
@@ -60,3 +62,27 @@ def test_all_metadata_is_filled_and_valid(task: AbsTask):
         raise ValueError(
             f"Task {task.metadata.name} has a dict prompt, but it should be a string. Please check the metadata of the task."
         )
+
+
+@pytest.mark.parametrize(
+    "task",
+    [
+        task
+        for task in get_tasks(exclude_superseded=False, exclude_beta=False)
+        if isinstance(task, AbsTaskPairClassification)
+    ],
+    ids=lambda x: x.metadata.name,
+)
+def test_pair_classification_input_columns(task: AbsTaskPairClassification):
+    """Each pair input must be a column name or a mapping of column name to modality."""
+    for column_spec in (task.input1_column_name, task.input2_column_name):
+        if isinstance(column_spec, str):
+            assert len(task.metadata.modalities) == 1, (
+                f"{task.metadata.name} has several modalities, so its pair inputs must map column names to modalities"
+            )
+        else:
+            assert isinstance(column_spec, Mapping), (
+                f"{task.metadata.name} pair input {column_spec!r} must be a str or a mapping"
+            )
+            assert all(isinstance(column, str) for column in column_spec)
+            assert set(column_spec.values()) <= set(task.metadata.modalities)
