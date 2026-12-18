@@ -15,14 +15,15 @@ class CMAObjectCultureImageTextClassification(AbsTaskClassification):
             "Classify where a museum object was made (15 regions: China, Japan, Korea, India, Iran, "
             "Egypt, Greece, Italy, France, Spain, Germany, England, United States, Mexico/Mesoamerica, "
             "Peru) from the museum's photograph of the object and its catalogue title and technique "
-            "(e.g. 'Lace Edging; Linen: needle lace (point de gaze)'). 5,547 decorative-art and "
+            "(e.g. 'Lace Edging; Linen: needle lace (point de gaze)'). 5,520 decorative-art and "
             "three-dimensional objects (ceramics, metalwork, textiles, sculpture, arms and armor, "
             "jewelry, glass and others) from the Cleveland Museum of Art Open Access collection; every "
-            "image and record is CC0. The region is the museum's culture attribution. Region names and "
+            "image and record is CC0. The region is the museum's culture attribution; objects attributed to two "
+            "countries and Native North American objects are excluded. Region names and "
             "demonyms in the text are replaced by '[place]'; at most five objects share a title within "
             "a region; objects of one accession lot or with identical title, technique and culture, or "
             "from one named series, are kept in the same split; no photo and no text occurs twice. "
-            "Train 3,745, test 1,802."
+            "Train 3,725, test 1,795."
         ),
         reference="https://openaccess-api.clevelandart.org/",
         dataset={"path": _PATH, "revision": _REVISION},
@@ -32,7 +33,7 @@ class CMAObjectCultureImageTextClassification(AbsTaskClassification):
         eval_splits=["test"],
         eval_langs=["eng-Latn"],
         main_score="accuracy",
-        date=("1916-01-01", "2026-12-17"),
+        date=("1914-01-01", "2026-12-17"),
         domains=["Encyclopaedic", "Written"],
         task_subtypes=["Object recognition"],
         license="cc0-1.0",
@@ -53,6 +54,6 @@ class CMAObjectCultureImageTextClassification(AbsTaskClassification):
 
     input_column_name = ("image", "text")
     label_column_name: str = "label"
-    # all train items (the largest region has 361), so one experiment suffices
+    # all train items (the largest region has 359), so one experiment suffices
     samples_per_label: int = 400
     n_experiments: int = 1

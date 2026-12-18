@@ -1,22 +1,22 @@
 {
     "test": {
-        "num_samples": 1802,
+        "num_samples": 1795,
         "samples_in_train": 0,
         "text_statistics": {
-            "total_text_length": 94157,
+            "total_text_length": 93965,
             "min_text_length": 10,
-            "average_text_length": 52.251387347391784,
+            "average_text_length": 52.34818941504178,
             "max_text_length": 221,
-            "unique_texts": 1802
+            "unique_texts": 1795
         },
         "image_statistics": {
             "min_image_width": 125,
-            "average_image_width": 809.6670366259711,
+            "average_image_width": 809.6891364902507,
             "max_image_width": 1024,
             "min_image_height": 54,
-            "average_image_height": 774.1082130965593,
+            "average_image_height": 774.1158774373259,
             "max_image_height": 900,
-            "unique_images": 1802,
+            "unique_images": 1795,
             "black_or_white_images": 0
         },
         "audio_statistics": null,
@@ -37,7 +37,7 @@
                     "count": 148
                 },
                 "France": {
-                    "count": 165
+                    "count": 164
                 },
                 "Germany": {
                     "count": 143
@@ -58,41 +58,41 @@
                     "count": 162
                 },
                 "Korea": {
-                    "count": 81
+                    "count": 79
                 },
                 "Mexico/Mesoamerica": {
                     "count": 71
                 },
                 "Peru": {
-                    "count": 77
+                    "count": 75
                 },
                 "Spain": {
                     "count": 72
                 },
                 "United States": {
-                    "count": 121
+                    "count": 119
                 }
             }
         }
     },
     "train": {
-        "num_samples": 3745,
+        "num_samples": 3725,
         "samples_in_train": null,
         "text_statistics": {
-            "total_text_length": 198621,
+            "total_text_length": 197654,
             "min_text_length": 9,
-            "average_text_length": 53.03631508678237,
+            "average_text_length": 53.061476510067116,
             "max_text_length": 339,
-            "unique_texts": 3745
+            "unique_texts": 3725
         },
         "image_statistics": {
             "min_image_width": 102,
-            "average_image_width": 805.7182910547397,
+            "average_image_width": 806.021744966443,
             "max_image_width": 1024,
             "min_image_height": 80,
-            "average_image_height": 776.947129506008,
+            "average_image_height": 776.7371812080537,
             "max_image_height": 900,
-            "unique_images": 3745,
+            "unique_images": 3725,
             "black_or_white_images": 0
         },
         "audio_statistics": null,
@@ -104,28 +104,28 @@
             "unique_labels": 15,
             "labels": {
                 "China": {
-                    "count": 361
+                    "count": 359
                 },
                 "Egypt": {
                     "count": 326
                 },
                 "England": {
-                    "count": 297
+                    "count": 293
                 },
                 "France": {
                     "count": 334
                 },
                 "Germany": {
-                    "count": 290
+                    "count": 284
                 },
                 "Greece": {
                     "count": 144
                 },
                 "India": {
-                    "count": 296
+                    "count": 295
                 },
                 "Iran": {
-                    "count": 134
+                    "count": 131
                 },
                 "Italy": {
                     "count": 351
@@ -140,13 +140,13 @@
                     "count": 152
                 },
                 "Peru": {
-                    "count": 160
+                    "count": 159
                 },
                 "Spain": {
                     "count": 139
                 },
                 "United States": {
-                    "count": 261
+                    "count": 258
                 }
             }
         }
