@@ -761,6 +761,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "WebLINXCandidatesReranking",
         "WebQAT2ITRetrieval",
         "WebVidCoVRIT2VRetrieval",
+        "WikiVideoCaptionIT2VRetrieval",  # composed queries: short captions recur across articles; the (photo, caption) pair is unique
         "WikiClusteringP2P",
         "WikiClusteringP2P.v2",
         "WikiSQLRetrieval",
@@ -1008,6 +1009,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "Vidore3PhysicsNemotron35Embed8BReranking.v2",
         "WebQAT2ITRetrieval",
         "WebVidCoVRIT2VRetrieval",
+        "WikiVideoCaptionIT2VRetrieval",  # composed queries: an article's lead photo is shared by its videos; the (photo, caption) pair is unique
         "WITI2TRetrieval",  # images can recur across WIT records and languages
         "WITT2IRetrieval",  # same WIT records, images on the document side
         "XFlickr30kCoI2TRetrieval",  # the same image corpus is reused across languages
