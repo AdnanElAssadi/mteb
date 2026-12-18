@@ -3,7 +3,7 @@ from __future__ import annotations
 from mteb.abstasks.classification import AbsTaskClassification
 from mteb.abstasks.task_metadata import TaskMetadata
 
-# TODO: replace the local path with the hub path and revision once the dataset is uploaded.
+# TODO: replace with the Hugging Face Hub repository id and its commit hash once the dataset is uploaded.
 _PATH = "/data/home/niklas/adnan/moeb_runs/audit/fallbacks/depth_cls/dataset/INatCallingSpecies"
 _REVISION = "local"
 
@@ -12,17 +12,21 @@ class INatCallingSpeciesImageAudioClassification(AbsTaskClassification):
     metadata = TaskMetadata(
         name="INatCallingSpeciesImageAudioClassification",
         description=(
-            "Species classification of calling animals from one iNaturalist observation: a photo of "
-            "the animal and a sound recording made by the same observer at the same encounter. 2,959 "
-            "research-grade observations of 75 species of frogs and toads (Anura), crickets, katydids "
-            "and grasshoppers (Orthoptera) and cicadas (Cicadidae). Several species are near-identical "
-            "in photos and separated by their call (e.g. Dryophytes versicolor and D. chrysoscelis), "
-            "while photos separate species whose recordings are faint or noisy, so the two inputs "
-            "complement each other. Every photo and sound is licensed CC0, CC BY or CC BY-NC by its "
-            "author (per-item licence and attribution in the dataset). The photo is the observation's "
-            "photo that a zero-shot filter scores as showing the animal (spectrogram screenshots and "
-            "habitat shots are excluded); the sound is the observation's first recording, mono 32 kHz, "
-            "first 30 s. Train (1,976) and test (983) have no observer in common."
+            "Species classification of calling animals from one iNaturalist observation: a photo and a sound "
+            "recording uploaded by the same observer to the same observation. 2,959 research-grade observations of "
+            "75 species of frogs and toads (Anura), crickets, katydids and grasshoppers (Orthoptera) and cicadas "
+            "(Cicadidae). Several species are near-identical in photos and separated by their call (e.g. Dryophytes "
+            "versicolor and D. chrysoscelis), while photos separate species whose recordings are faint or noisy. The "
+            "photo was chosen among the observation's photos by a SigLIP2 zero-shot filter (spectrogram and app "
+            "screenshots excluded); in a hand-checked sample about 24% of the chosen photos do not clearly show the "
+            "animal (vegetation, water, bark). The sound is the observation's first recording, mono 32 kHz, first "
+            "30 s. Train (1,976) and test (983) have no observer in common. Photos and sounds are CC0, CC BY or "
+            "CC BY-NC (81% of items non-commercial), with per-item licence and attribution; see the dataset card for "
+            "iNaturalist's terms on commercial AI training. Overlap: BioVITA's training metadata contains 1,570 of "
+            "the observations, including 531 of the 983 test items (an independent check found no measurable "
+            "memorisation on audio; the 164 test items with sound id above 1,870,527 are newer than BioVITA's "
+            "cut-off). 879 recordings are also in iNatSounds 2024, 223 of them in the test split of the INatSounds "
+            "task."
         ),
         reference="https://www.inaturalist.org/pages/developers",
         dataset={"path": _PATH, "revision": _REVISION},
