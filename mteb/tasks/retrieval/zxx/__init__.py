@@ -1,9 +1,7 @@
 from .abo_i2v_retrieval import ABOI2VRetrieval, ABOV2IRetrieval
 from .bridge_retrieval import BridgeV2VRetrieval
 from .commons_species_retrieval import (
-    CommonsSpeciesA2VRetrieval,
     CommonsSpeciesI2VARetrieval,
-    CommonsSpeciesV2ARetrieval,
     CommonsSpeciesVA2IRetrieval,
 )
 from .evve_retrieval import EVVERetrieval
@@ -30,9 +28,7 @@ __all__ = [
     "ABOI2VRetrieval",
     "ABOV2IRetrieval",
     "BridgeV2VRetrieval",
-    "CommonsSpeciesA2VRetrieval",
     "CommonsSpeciesI2VARetrieval",
-    "CommonsSpeciesV2ARetrieval",
     "CommonsSpeciesVA2IRetrieval",
     "EVVERetrieval",
     "LIBEROI2VRetrieval",
