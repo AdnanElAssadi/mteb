@@ -267,6 +267,7 @@ from .hotpot_qa_retrieval import (
     HotpotQAHardNegativesV2,
 )
 from .image_co_de_t2i_retrieval import ImageCoDeT2IRetrieval, ImageCoDeT2IRetrievalV2
+from .inaturalist_field_guide_retrieval import INaturalistFieldGuideAT2ITRetrieval
 from .incompe_bench_retrieval import (
     IncompeBenchLenientRetrieval,
     IncompeBenchStrictRetrieval,
@@ -830,6 +831,7 @@ __all__ = [
     "HotpotQA",
     "HotpotQAHardNegatives",
     "HotpotQAHardNegativesV2",
+    "INaturalistFieldGuideAT2ITRetrieval",
     "IRPapersT2IRetrieval",
     "IRPapersT2ITRetrieval",
     "ImageCoDeT2IRetrieval",

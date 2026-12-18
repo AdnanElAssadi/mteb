@@ -286,6 +286,7 @@ TaskCategory = Literal[
     "v2i",
     "it2c",
     "ia2c",
+    "at2it",
 ]
 """The category of the task.
 
@@ -337,6 +338,7 @@ TaskCategory = Literal[
 46. v2i: video to image
 47. it2c: image+text to category
 48. ia2c: image+audio to category
+49. at2it: audio+text to image+text
 """
 
 _MODALITY_CODES: dict[str, str] = {
@@ -1083,6 +1085,7 @@ class TaskMetadata(BaseModel):
             "it2it",
             "at2i",
             "it2a",
+            "at2it",
         }:
             dataset_type.extend(["image-to-text", "text-to-image"])
         if self.category in ["it2t", "it2i", "t2it", "i2it", "it2it"]:  # noqa: PLR6201
@@ -1095,6 +1098,7 @@ class TaskMetadata(BaseModel):
             "at2t",
             "at2i",
             "it2a",
+            "at2it",
             "t2at",
             "at2at",
             "a2at",
