@@ -1,0 +1,57 @@
+{
+    "dev": {
+        "num_samples": 5135,
+        "num_queries": 1027,
+        "num_documents": 4108,
+        "number_of_characters": 49802,
+        "documents_text_statistics": null,
+        "documents_image_statistics": null,
+        "documents_audio_statistics": {
+            "total_duration_seconds": 6666.47,
+            "min_duration_seconds": 0.4,
+            "average_duration_seconds": 1.6228018500486856,
+            "max_duration_seconds": 9.0,
+            "unique_audios": 4108,
+            "average_sampling_rate": 16000.0,
+            "sampling_rates": {
+                "16000": 4108
+            }
+        },
+        "documents_video_statistics": null,
+        "queries_text_statistics": {
+            "total_text_length": 49802,
+            "min_text_length": 13,
+            "average_text_length": 48.49269717624148,
+            "max_text_length": 113,
+            "unique_texts": 901
+        },
+        "queries_image_statistics": {
+            "min_image_width": 137,
+            "average_image_width": 754.6377799415774,
+            "max_image_width": 1024,
+            "min_image_height": 108,
+            "average_image_height": 781.0272638753652,
+            "max_image_height": 1024,
+            "unique_images": 803,
+            "black_or_white_images": 0
+        },
+        "queries_audio_statistics": null,
+        "queries_video_statistics": null,
+        "relevant_docs_statistics": {
+            "num_relevant_docs": 1027,
+            "min_relevant_docs_per_query": 1,
+            "average_relevant_docs_per_query": 1.0,
+            "max_relevant_docs_per_query": 1,
+            "unique_relevant_docs": 1027,
+            "num_missing_query_ids": 0,
+            "num_missing_corpus_ids": 0,
+            "queries_with_all_gold_black_or_white": 0
+        },
+        "top_ranked_statistics": {
+            "num_top_ranked": 4108,
+            "min_top_ranked_per_query": 4,
+            "average_top_ranked_per_query": 4.0,
+            "max_top_ranked_per_query": 4
+        }
+    }
+}

@@ -471,6 +471,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     "duplicate_text": [
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
+        "AfriMCQAIT2AReranking",  # the same written question is asked about different photographs
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
         "GoogleSVQA2TRetrieval.v2",  # unique within a locale; the same sentences recur across locale subsets
         "GoogleSVQT2ARetrieval.v2",  # unique within a locale; the same sentences recur across locale subsets
@@ -952,6 +953,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     "duplicate_image": [
         "AfriMCQAIA2TEngRetrieval",  # several questions are asked about one photograph by design
         "AfriMCQAIA2TRetrieval",  # several questions are asked about one photograph by design
+        "AfriMCQAIT2AReranking",  # several questions are asked about one photograph by design
         "AfriMCQAIT2TRetrieval",  # several questions are asked about one photograph by design
         "BioVITAA2IReranking",  # the species and genus subsets share one image index, so the cross-subset aggregate counts each image twice
         "BioVITAI2AReranking",
