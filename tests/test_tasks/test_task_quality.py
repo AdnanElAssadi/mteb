@@ -457,6 +457,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "BrightProSustainableLivingRetrieval",
     ],
     "duplicate_text": [
+        "AfriMCQAIT2AReranking",  # generic questions recur over different photos
         "GoogleSVQA2TRetrieval.v2",  # unique within a locale; the same sentences recur across locale subsets
         "GoogleSVQT2ARetrieval.v2",  # unique within a locale; the same sentences recur across locale subsets
         "HatefulMemesT2IRetrieval.v2",  # memes that share a caption are separate queries with the same answer
@@ -934,6 +935,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "AROFlickrOrder",
         "AROVisualAttribution",
         "AROVisualRelation",
+        "AfriMCQAIT2AReranking",  # one photo carries up to three different questions; every (photo, question) pair is unique
         "BioVITAA2IReranking",  # the species and genus subsets share one image index, so the cross-subset aggregate counts each image twice
         "BioVITAI2AReranking",
         "BioVITAI2TReranking",

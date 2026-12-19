@@ -1,3 +1,4 @@
+from .afri_mcqa_it2a import AfriMCQAIT2AReranking
 from .ask_ubuntu_dup_questions import AskUbuntuDupQuestions
 from .biovita import (
     BioVITAA2IReranking,
@@ -40,6 +41,7 @@ from .xmod_bench import (
 )
 
 __all__ = [
+    "AfriMCQAIT2AReranking",
     "AskUbuntuDupQuestions",
     "BioVITAA2IReranking",
     "BioVITAA2TReranking",
