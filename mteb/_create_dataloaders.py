@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import logging
 import warnings
 from typing import TYPE_CHECKING, Any, cast
@@ -211,6 +212,32 @@ def _unique_text_rows(dataset: Dataset) -> tuple[list[int], list[int]]:
         first_rows.setdefault(text, row)
     positions = {text: i for i, text in enumerate(first_rows)}
     return list(first_rows.values()), [positions[text] for text in texts]
+
+
+def _unique_rows(dataset: Dataset) -> tuple[list[int], list[int]]:
+    """Find the first row of each distinct input of any modality, so that each input can be encoded once.
+
+    Images, audio and videos are compared by their stored bytes, without decoding them.
+
+    Args:
+        dataset: A dataset with only the columns that the model reads.
+
+    Returns:
+        The first row of each distinct input, in order, and each row's position among those rows.
+    """
+    first_rows: dict[bytes, int] = {}
+    positions: list[int] = []
+    for batch in dataset.with_format("arrow").iter(batch_size=32):
+        for row in batch.to_pylist():
+            digest = hashlib.sha256()
+            for value in row.values():
+                content = value.get("bytes") if isinstance(value, dict) else None
+                if content is None:
+                    content = repr(value).encode()
+                digest.update(hashlib.sha256(content).digest())
+            positions.append(first_rows.setdefault(digest.digest(), len(positions)))
+    unique = {row: i for i, row in enumerate(first_rows.values())}
+    return list(unique), [unique[row] for row in positions]
 
 
 def _transform_image_to_rgb(

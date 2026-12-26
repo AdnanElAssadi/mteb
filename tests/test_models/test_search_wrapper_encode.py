@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 import torch
 from datasets import Dataset
+from PIL import Image
 from torch.utils.data import DataLoader
 
 import mteb
@@ -189,3 +190,34 @@ def test_repeated_queries_with_variable_length_embeddings(task, use_encoder, tmp
         "test"
     ]
     assert predictions["duplicate"] == predictions[first["id"]]
+
+
+def test_repeated_query_images_encoded_once():
+    encoded_queries = []
+
+    class CountingEncoder(AbsEncoder):
+        def encode(self, inputs: DataLoader, **kwargs: Any):
+            if kwargs["prompt_type"] == PromptType.document:
+                texts = [text for batch in inputs for text in batch["text"]]
+                return np.asarray([[text == "red", text == "blue"] for text in texts])
+            images = [image for batch in inputs for image in batch["image"]]
+            encoded_queries.append(len(images))
+            return np.asarray([image.getpixel((0, 0)) for image in images])[:, [0, 2]]
+
+    red, blue = (Image.new("RGB", (4, 4), color) for color in ("red", "blue"))
+    task_metadata = MockRetrievalTask().metadata.model_copy(
+        update={"category": "i2t", "modalities": ["image", "text"]}
+    )
+    model = SearchEncoderWrapper(CountingEncoder())
+    split = {"task_metadata": task_metadata, "hf_split": "test", "hf_subset": "default"}
+    encode_kwargs = {"batch_size": 2}
+    corpus = Dataset.from_dict({"id": ["r", "b"], "text": ["red", "blue"]})
+    queries = Dataset.from_dict(
+        {"id": ["q0", "q1", "q2", "q3"], "image": [red, blue, red, blue]}
+    )
+
+    model.index(corpus, encode_kwargs=encode_kwargs, **split)
+    results = model.search(queries, top_k=1, encode_kwargs=encode_kwargs, **split)
+
+    assert encoded_queries == [2]
+    assert [list(results[q]) for q in queries["id"]] == [["r"], ["b"], ["r"], ["b"]]
