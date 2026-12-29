@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from mteb.languages import PROGRAMMING_LANGS
-from mteb.models.abs_encoder import get_prompt_task_name
 from mteb.models.model_implementations.google_gemini import GECKO_TRAINING_DATA
 from mteb.models.model_meta import ModelMeta
 from mteb.models.sentence_transformer_wrapper import (
@@ -139,6 +138,7 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "CEDRClassification": "classification",
     "CIFAR100ZeroShot": "sentence similarity",
     "CIRRIT2IRetrieval": "search result",  # originally submitted as "clustering"
+    "CIRRIT2IHardNegatives": "search result",
     "ClimateFEVERHardNegatives": "question answering",
     "ClothoT2ARetrieval": "search result",
     "CLSClusteringP2P.v2": "clustering",  # originally submitted as "code retrieval"
@@ -152,11 +152,13 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "COIRCodeSearchNetRetrieval": "code retrieval",
     "CommonLanguageAgeDetection": "clustering",
     "CommonVoiceMini21T2ARetrieval": "sentence similarity",
+    "CommonVoiceMicro21T2ARetrieval": "sentence similarity",
     "Core17InstructionRetrieval": "question answering",
     "CosQA": "code retrieval",
     "Country211": "clustering",
     "Country211ZeroShot": "classification",  # originally submitted as "code retrieval"
     "CovidRetrieval": "search result",
+    "CovidRetrievalHardNegatives": "search result",
     "CQADupstackGamingRetrieval": "search result",
     "CQADupstackUnixRetrieval": "question answering",
     "CREMA_D": "clustering",
@@ -317,6 +319,7 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "Touche2020Retrieval.v3": "question answering",
     "ToxicConversationsClassification": "classification",
     "TRECCOVID": "search result",
+    "TRECCOVIDHardNegatives": "search result",
     "TswanaNewsClassification": "classification",  # originally submitted as "search result"
     "TweetSentimentExtractionClassification": "classification",
     "TweetTopicSingleClassification": "clustering",
@@ -333,6 +336,7 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "VidoreTabfquadRetrieval": "question answering",
     "VidoreTatdqaRetrieval": "search result",
     "VisualNewsI2TRetrieval": "search result",  # originally submitted as "fact checking"
+    "VisualNewsI2THardNegatives": "search result",
     "VisualSTS-b-Multilingual": "sentence similarity",
     "VisualSTS17Multilingual": "sentence similarity",
     "VoxCelebSA": "classification",
@@ -557,7 +561,7 @@ class EmbeddingGemma2Wrapper(SentenceTransformerEncoderWrapper):
         prompt_type: PromptType | None = None,
         **kwargs: Any,
     ) -> Array:
-        name = get_prompt_task_name(task_metadata.name)
+        name = task_metadata.name
         instruction = EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS.get(
             name
         ) or _task_type_instruction(task_metadata)

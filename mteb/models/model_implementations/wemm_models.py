@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
-from mteb.models.abs_encoder import get_prompt_task_name
 from mteb.models.model_meta import ModelMeta, ScoringFunction
 from mteb.models.sentence_transformer_wrapper import (
     SentenceTransformerEncoderWrapper,
@@ -136,9 +135,7 @@ class WeMMOmniEncoderWrapper(SentenceTransformerEncoderWrapper):
             target_sampling_rate=self.target_sampling_rate,
             max_samples=self.max_samples,
         )
-        maeb_instructions = _WEMM_OMNI_MAEB_INSTRUCTIONS.get(
-            get_prompt_task_name(task_metadata.name)
-        )
+        maeb_instructions = _WEMM_OMNI_MAEB_INSTRUCTIONS.get(task_metadata.name)
         # elsewhere the authors' evaluation code instructs queries only
         # https://github.com/Tencent/WeMM-Embedding/tree/main/mmeb_v3_eval
         default_instruction = (
@@ -258,6 +255,10 @@ _WEMM_OMNI_MAEB_INSTRUCTIONS: dict[str, dict[str, str]] = {
         "document": "Represent the audible sound events and acoustic scene in this audio.",
     },
     "CommonVoiceMini21T2ARetrieval": {
+        "query": "Retrieve speech recordings that match the words in this transcription.",
+        "document": "Represent the words spoken in this audio.",
+    },
+    "CommonVoiceMicro21T2ARetrieval": {
         "query": "Retrieve speech recordings that match the words in this transcription.",
         "document": "Represent the words spoken in this audio.",
     },
