@@ -279,7 +279,7 @@ from .hotpot_qa_retrieval import (
     HotpotQAHardNegatives,
     HotpotQAHardNegativesV2,
 )
-from .icir_it2i_retrieval import ICIRIT2IRetrieval
+from .icir_it2i_retrieval import ICIRIT2IRetrieval, ICIRMiniIT2IRetrieval
 from .image_co_de_t2i_retrieval import ImageCoDeT2IRetrieval, ImageCoDeT2IRetrievalV2
 from .inat_calling_species_retrieval import INatCallingSpeciesIA2TRetrieval
 from .incompe_bench_retrieval import (
@@ -904,6 +904,7 @@ __all__ = [
     "HotpotQAHardNegatives",
     "HotpotQAHardNegativesV2",
     "ICIRIT2IRetrieval",
+    "ICIRMiniIT2IRetrieval",
     "INSPIREExpressoAT2ARetrieval",
     "INatCallingSpeciesIA2TRetrieval",
     "IRPapersT2IRetrieval",
