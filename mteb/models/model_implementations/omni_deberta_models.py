@@ -155,6 +155,7 @@ _MIEB_MAEB_TASKS = [
     "GigaSpeechT2ARetrieval",
     "IEMOCAPGender",
     "JamAltArtistA2ARetrieval",
+    "JamAltArtistA2ARetrieval.v2",
     "JamAltLyricA2TRetrieval",
     "MACST2ARetrieval",
     "MInDS14",
