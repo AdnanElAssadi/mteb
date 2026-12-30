@@ -478,6 +478,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     "duplicate_text": [
         "ABOListingIT2ITRetrieval",  # different products share a short title, the photo and title pairs are unique
         "WikimediaSpeciesVT2IRetrieval",  # the same request is made about different videos, every pair is unique
+        "SoundWikiQAAT2TRetrieval",  # the same question is asked about different recordings, every pair is unique
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
@@ -1116,6 +1117,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "VoxPopuliAccentPairClassification",  # pairs constructed combinatorially from a small pool of audio clips
     ],
     "duplicate_audio": [
+        "SoundWikiQAAT2TRetrieval",  # 38 queries ask a second question about the same recording
         "AfriMCQAIA2TRetrieval",  # one Sesotho recording asks the same question about two different photographs
         "ACMComposedAudioRetrieval",  # composed audio retrieval naturally reuses source audios with different query instructions
         "ACMComposedAudioRetrieval.v2",  # same queries as v1
