@@ -479,6 +479,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "ABOListingIT2ITRetrieval",  # different products share a short title, the photo and title pairs are unique
         "WikimediaSpeciesVT2IRetrieval",  # the same request is made about different videos, every pair is unique
         "SoundWikiQAAT2TRetrieval",  # the same question is asked about different recordings, every pair is unique
+        "CommonsAnimalBehaviorIT2VRetrieval",  # the same request is made about different photos, every pair is unique
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
@@ -985,6 +986,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     ],
     "duplicate_image": [
         "ABOListingIT2ITRetrieval",  # a few products share a photo, the photo and title pairs are unique
+        "CommonsAnimalBehaviorIT2VRetrieval",  # one photo is used with about two different requests
         "AfriMCQAIA2TEngRetrieval",  # several questions are asked about one photograph by design
         "AfriMCQAIA2TRetrieval",  # several questions are asked about one photograph by design
         "AfriMCQAIT2TRetrieval",  # several questions are asked about one photograph by design
