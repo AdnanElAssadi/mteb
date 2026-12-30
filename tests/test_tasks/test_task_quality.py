@@ -582,6 +582,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "IFIRScifact",
         "IFlyTek",
         "INSPIREExpressoAT2ARetrieval",  # instructions recur across distinct reference recordings
+        "ImageNameIT2ARetrieval",  # the question only names the language; every (image, text) query is unique
         "IndicNLPNewsClassification",
         "IndonesianMongabayConservationClassification",
         "InfoSeekIT2ITRetrieval",
@@ -721,6 +722,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "SpanishPassageRetrievalS2S",
         "SpartQA",
         "SpeechEditAcousticRetrieval",  # repeated instruction for speech edit
+        "SpokenNameAT2IRetrieval",  # the request only names the kind of picture; every (audio, text) query is unique
         "SpokenSQuADT2ARetrieval",
         "StackExchangeClustering",
         "StackExchangeClustering-VN",
@@ -1001,6 +1003,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "ICIRMiniIT2IRetrieval",  # a query image is paired with several texts, as in ICIRIT2IRetrieval
         "ImageCoDeT2IRetrieval",
         "ImageCoDeT2IRetrieval.v2",
+        "ImageNameIT2ARetrieval",  # a photo is asked about in several languages
         "InfoSeekIT2ITRetrieval",
         "InfoSeekIT2TRetrieval",
         "LLaVAIT2TRetrieval",
@@ -1138,6 +1141,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "SpeechCommands",  # many repeated recordings of the same short command word
         "SpeechCommandsZeroshotv0.01",
         "SpeechCommandsZeroshotv0.02",
+        "SpokenNameAT2IRetrieval",  # a recording is asked about with two requests
         "StanfordI2VRetrieval",  # official manifest contains repeated video+audio clips
         "VCDBCoreAudioVideoRetrieval",  # distinct copied videos can have identical soundtracks
         "VCDBCoreMiniAudioVideoRetrieval",  # distinct copied videos can have identical soundtracks
