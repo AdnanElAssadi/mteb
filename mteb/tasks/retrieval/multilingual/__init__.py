@@ -148,6 +148,7 @@ from .omnilingual_asr_retrieval import (
 from .public_health_qa_retrieval import PublicHealthQARetrieval
 from .ru_sci_bench_retrieval import RuSciBenchCiteRetrieval, RuSciBenchCociteRetrieval
 from .spoken_name_at2i_retrieval import SpokenNameAT2IRetrieval
+from .spoken_translation_at2a_retrieval import SpokenTranslationAT2ARetrieval
 from .spoken_wikipedia_retrieval import (
     SpokenWikipediaA2TRetrieval,
     SpokenWikipediaT2ARetrieval,
@@ -329,6 +330,7 @@ __all__ = [
     "RuSciBenchCiteRetrieval",
     "RuSciBenchCociteRetrieval",
     "SpokenNameAT2IRetrieval",
+    "SpokenTranslationAT2ARetrieval",
     "SpokenWikipediaA2TRetrieval",
     "SpokenWikipediaT2ARetrieval",
     "StatcanDialogueDatasetRetrieval",
