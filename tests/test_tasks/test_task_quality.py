@@ -481,6 +481,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "SoundWikiQAAT2TRetrieval",  # the same question is asked about different recordings, every pair is unique
         "CommonsAnimalBehaviorIT2VRetrieval",  # the same request is made about different photos, every pair is unique
         "DROIDVT2VRetrieval",  # a few places share an instruction, every query is unique
+        "PhotoWikiQAIT2TRetrieval",  # the same question is asked about different photos
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
