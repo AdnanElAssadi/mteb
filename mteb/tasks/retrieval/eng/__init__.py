@@ -621,7 +621,6 @@ from .wiki_video_caption_retrieval import (
     WikiVideoCaptionIT2VRetrieval,
     WikiVideoCaptionMiniIT2VRetrieval,
 )
-from .wiki_video_caption_retrieval import WikiVideoCaptionIT2VRetrieval
 from .wiki_video_qa_mini_vt2t_retrieval import WikiVideoQAMiniVT2TRetrieval
 from .wino_grande_retrieval import WinoGrande
 from .youcook2_retrieval import (
