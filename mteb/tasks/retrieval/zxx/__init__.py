@@ -31,7 +31,7 @@ from .vcdb_core_retrieval import (
     VCDBCoreRetrieval,
 )
 from .vim_sketch_retrieval import VimSketchA2ARetrieval
-from .vsc2022_retrieval import VSC2022Retrieval
+from .vsc2022_retrieval import VSC2022MiniRetrieval, VSC2022Retrieval
 
 __all__ = [
     "ABOI2VRetrieval",
@@ -64,6 +64,7 @@ __all__ = [
     "VCDBCoreAudioVideoRetrieval",
     "VCDBCoreMiniAudioVideoRetrieval",
     "VCDBCoreRetrieval",
+    "VSC2022MiniRetrieval",
     "VSC2022Retrieval",
     "VimSketchA2ARetrieval",
 ]
