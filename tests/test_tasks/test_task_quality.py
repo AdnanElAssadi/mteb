@@ -987,7 +987,6 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "YueOpenriceReviewClassification",
     ],
     "duplicate_image": [
-        "ABOListingIT2ITRetrieval",  # a few products share a photo, the photo and title pairs are unique
         "CommonsAnimalBehaviorIT2VRetrieval",  # one photo is used with about two different requests
         "AfriMCQAIA2TEngRetrieval",  # several questions are asked about one photograph by design
         "AfriMCQAIA2TRetrieval",  # several questions are asked about one photograph by design

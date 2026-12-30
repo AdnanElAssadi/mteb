@@ -12,7 +12,6 @@ class ABOListingIT2ITRetrieval(AbsTaskRetrieval):
             "are from Amazon Berkeley Objects."
         ),
         reference="https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
-        dataset={"path": "mteb/ABOListingIT2ITRetrieval", "revision": "3fad89e40c9ae58a3291d851714be5bb975f6554"},
         dataset={
             "path": "mteb/ABOListingIT2ITRetrieval",
             "revision": "dc3f811aa81666aed19393e1f45dbabae72bdadf",
