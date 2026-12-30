@@ -39,7 +39,10 @@ from mteb.tasks.classification.eng.spoken_q_afor_ic import SpokenQAForIC
 from mteb.tasks.classification.eng.vocal_sound import VocalSoundClassification
 from mteb.tasks.classification.eng.vox_celeb_sa import VoxCelebSA
 from mteb.tasks.classification.eng.vox_lingua107_top10 import VoxLingua107Top10
-from mteb.tasks.classification.eng.vox_populi_accent_id import VoxPopuliAccentID
+from mteb.tasks.classification.eng.vox_populi_accent_id import (
+    VoxPopuliAccentID,
+    VoxPopuliAccentIDV2,
+)
 
 from .amazon_polarity_classification import (
     AmazonPolarityClassification,
@@ -576,6 +579,7 @@ __all__ = [
     "VoxCelebSA",
     "VoxLingua107Top10",
     "VoxPopuliAccentID",
+    "VoxPopuliAccentIDV2",
     "WikipediaBioMetChemClassification",
     "WikipediaBioMetChemClassificationV2",
     "WikipediaBiolumNeurochemClassification",
