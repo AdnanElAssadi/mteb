@@ -480,6 +480,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "WikimediaSpeciesVT2IRetrieval",  # the same request is made about different videos, every pair is unique
         "SoundWikiQAAT2TRetrieval",  # the same question is asked about different recordings, every pair is unique
         "CommonsAnimalBehaviorIT2VRetrieval",  # the same request is made about different photos, every pair is unique
+        "DROIDVT2VRetrieval",  # a few places share an instruction, every query is unique
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
@@ -1164,6 +1165,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "XModBenchVT2AReranking",
     ],
     "duplicate_video": [
+        "DROIDVT2VRetrieval",  # one query video is used with several different instructions, every query is unique
         "ChinaOpenT2VRetrieval",  # same 1,092 videos evaluated once per language subset (zho-Hans/eng-Latn)
         "ChinaOpenV2TRetrieval",  # same 1,092 videos evaluated once per language subset (zho-Hans/eng-Latn)
         "ConViSBenchVT2VReranking",  # each anchor video is queried once per concept
