@@ -477,6 +477,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     ],
     "duplicate_text": [
         "ABOListingIT2ITRetrieval",  # different products share a short title, the photo and title pairs are unique
+        "WikimediaSpeciesVT2IRetrieval",  # the same request is made about different videos, every pair is unique
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
@@ -1175,6 +1176,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "StanfordI2VRetrieval",  # official 3,401-ID manifest contains 3,325 unique video contents
         "StanfordI2VVisualRetrieval",  # same official manifest as StanfordI2VRetrieval
         "VCDBCoreMiniAudioVideoRetrieval",  # copy detection: some copies have the same frames
+        "WikimediaSpeciesVT2IRetrieval",  # up to three different requests about one video
         "WorldSenseAudioVideoClassification",  # multiple QA rows share the same underlying video/audio
         "WorldSenseAudioVideoZeroShot",
         "WorldSenseVideoClassification",  # multiple QA rows share the same underlying video/audio
