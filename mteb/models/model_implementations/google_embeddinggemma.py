@@ -214,6 +214,7 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "IndonesianIdClickbaitClassification": "classification",
     "indonli": "sentence similarity",
     "InfoSeekIT2TRetrieval": "search result",  # originally submitted as "fact checking"
+    "InfoSeekMiniIT2TRetrieval": "search result",
     "IsiZuluNewsClassification": "classification",  # originally submitted as "fact checking"
     "ItaCaseholdClassification": "clustering",
     "JamAltArtistA2ARetrieval": "search result",  # originally submitted as "fact checking"
@@ -368,6 +369,7 @@ _MIEB_ASYMMETRIC_TASKS = {
     "Fashion200kI2TRetrieval",
     "HatefulMemesI2TRetrieval",
     "InfoSeekIT2TRetrieval",
+    "InfoSeekMiniIT2TRetrieval",
     "NIGHTSI2IRetrieval",
     "OVENIT2TRetrieval",
     "RP2kI2IRetrieval",

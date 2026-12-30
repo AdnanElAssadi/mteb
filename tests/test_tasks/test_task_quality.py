@@ -583,6 +583,7 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "IndonesianMongabayConservationClassification",
         "InfoSeekIT2ITRetrieval",
         "InfoSeekIT2TRetrieval",
+        "InfoSeekMiniIT2TRetrieval",  # the same question is asked about different photos; every photo is unique
         "JDReview",
         "JQaRAReranking",
         "JaCWIRReranking",
