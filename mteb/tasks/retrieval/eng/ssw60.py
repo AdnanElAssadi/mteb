@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import Any
 
+import numpy as np
 from datasets import concatenate_datasets, load_dataset
 
 from mteb.abstasks.retrieval import AbsTaskRetrieval
@@ -179,3 +181,81 @@ class SSW60I2ARetrieval(AbsTaskRetrieval):
                 queries=queries, corpus=corpus, relevant_docs=qrels, top_ranked=None
             )
         self.data_loaded = True
+
+
+_MINI_UPDATE = {
+    "eval_langs": ["zxx-Zxxx"],
+    "license": "https://github.com/visipedia/ssw60#download-link",
+}
+_MINI_DESCRIPTION = (
+    " Uses 1,200 of the 8,171 images: 10 random iNaturalist and 10 random NABirds "
+    "images for each species."
+)
+
+
+def _sample_image_ids(dataset: dict[str, Any], split: str) -> set[str]:
+    """Draw 10 iNaturalist and 10 NABirds images for each species."""
+    rng = np.random.default_rng(0)
+    sampled: set[str] = set()
+    for name in ("images_inat", "images_nabirds"):
+        images = load_dataset(**dataset, name=name, split=split)
+        ids_by_species = defaultdict(list)
+        for image_id, species in zip(images["asset_id"], images["label"], strict=True):
+            ids_by_species[species].append(image_id)
+        for species in sorted(ids_by_species):
+            ids = sorted(ids_by_species[species])
+            sampled.update(rng.choice(ids, 10, replace=False).tolist())
+    return sampled
+
+
+class SSW60MiniI2ARetrieval(SSW60I2ARetrieval):
+    metadata = SSW60I2ARetrieval.metadata.model_copy(
+        update={
+            **_MINI_UPDATE,
+            "name": "SSW60MiniI2ARetrieval",
+            "description": SSW60I2ARetrieval.metadata.description + _MINI_DESCRIPTION,
+            "adapted_from": ["SSW60I2ARetrieval"],
+        }
+    )
+
+    def load_data(self, **kwargs: Any) -> None:
+        if self.data_loaded:
+            return
+        super().load_data(**kwargs)
+        for split, data in self.dataset["default"].items():
+            keep = _sample_image_ids(self.metadata.dataset, split)
+            data["queries"] = data["queries"].filter(
+                keep.__contains__, input_columns="id"
+            )
+            data["relevant_docs"] = {
+                query_id: docs
+                for query_id, docs in data["relevant_docs"].items()
+                if query_id in keep
+            }
+
+
+class SSW60MiniA2IRetrieval(SSW60A2IRetrieval):
+    metadata = SSW60A2IRetrieval.metadata.model_copy(
+        update={
+            **_MINI_UPDATE,
+            "name": "SSW60MiniA2IRetrieval",
+            "description": SSW60A2IRetrieval.metadata.description + _MINI_DESCRIPTION,
+            "adapted_from": ["SSW60A2IRetrieval"],
+        }
+    )
+
+    def load_data(self, **kwargs: Any) -> None:
+        if self.data_loaded:
+            return
+        super().load_data(**kwargs)
+        for split, data in self.dataset["default"].items():
+            keep = _sample_image_ids(self.metadata.dataset, split)
+            data["corpus"] = data["corpus"].filter(
+                keep.__contains__, input_columns="id"
+            )
+            data["relevant_docs"] = {
+                query_id: {
+                    doc_id: score for doc_id, score in docs.items() if doc_id in keep
+                }
+                for query_id, docs in data["relevant_docs"].items()
+            }

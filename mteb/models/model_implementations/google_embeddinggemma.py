@@ -332,6 +332,7 @@ EMBEDDING_GEMMA_2_TASK_INSTRUCTIONS: dict[str, str] = {
     "VidoreTabfquadRetrieval": "question answering",
     "VidoreTatdqaRetrieval": "search result",
     "VisualNewsI2TRetrieval": "search result",  # originally submitted as "fact checking"
+    "VisualNewsI2THardNegatives": "search result",
     "VisualSTS-b-Multilingual": "sentence similarity",
     "VisualSTS17Multilingual": "sentence similarity",
     "VoxCelebSA": "classification",
@@ -370,6 +371,7 @@ _MIEB_ASYMMETRIC_TASKS = {
     "VidoreSyntheticDocQAAIRetrieval",
     "VidoreTabfquadRetrieval",
     "VidoreTatdqaRetrieval",
+    "VisualNewsI2THardNegatives",
     "VisualNewsI2TRetrieval",
     "WITT2IRetrieval",
     "WebQAT2ITRetrieval",
@@ -393,6 +395,7 @@ _MIEB_NO_PROMPT_ON_IMAGE_INPUTS = {
     "RP2kI2IRetrieval",
     "VQA2IT2TRetrieval",
     "VidoreTatdqaRetrieval",
+    "VisualNewsI2THardNegatives",
     "VisualNewsI2TRetrieval",
     "WITT2IRetrieval",
     "Winoground",
