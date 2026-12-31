@@ -12,6 +12,7 @@ from .aila_casedocs_retrieval import AILACasedocs
 from .aila_statutes_retrieval import AILAStatutes
 from .alpha_nli_retrieval import AlphaNLI
 from .arc_challenge_retrieval import ARCChallenge
+from .archive_photo_caption_i2t_retrieval import ArchivePhotoCaptionI2TRetrieval
 from .argu_ana_retrieval import ArguAna
 from .audio_set_strong import (
     AudioSetStrongA2TRetrieval,
@@ -443,6 +444,10 @@ from .omni_wiki_retrieval import (
     OmniWikiV2IRetrieval,
     OmniWikiV2TRetrieval,
     OmniWikiVT2IRetrieval,
+from .omni_wiki_retrieval import OmniWikiV2IRetrieval, OmniWikiV2TRetrieval
+from .open_video_description_retrieval import (
+    OpenVideoDescriptionT2VRetrieval,
+    OpenVideoDescriptionV2TRetrieval,
 )
 from .oven_it2it_retrieval import OVENIT2ITRetrieval
 from .oven_it2t_retrieval import OVENIT2TRetrieval
@@ -693,6 +698,7 @@ __all__ = [
     "ActivityNetCaptionsT2VRetrieval",
     "ActivityNetCaptionsV2TRetrieval",
     "AlphaNLI",
+    "ArchivePhotoCaptionI2TRetrieval",
     "ArguAna",
     "ArguAnaDecontaminated",
     "AudioCapsAVA2VRetrieval",
@@ -1037,6 +1043,8 @@ __all__ = [
     "OmniWikiV2IRetrieval",
     "OmniWikiV2TRetrieval",
     "OmniWikiVT2IRetrieval",
+    "OpenVideoDescriptionT2VRetrieval",
+    "OpenVideoDescriptionV2TRetrieval",
     "Panda70MT2VARetrieval",
     "Panda70MT2VRetrieval",
     "Panda70MV2TRetrieval",
