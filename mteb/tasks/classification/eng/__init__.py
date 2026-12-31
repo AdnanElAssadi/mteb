@@ -253,6 +253,7 @@ from .sds_gloves_classification import (
     SDSGlovesClassification,
     SDSGlovesClassificationV2,
 )
+from .skin_lesion_classification import SkinLesionImageTextClassification
 from .something_something_v2_classification import SomethingSomethingV2Classification
 from .stanford_cars_classification import StanfordCarsClassification
 from .stl10_classification import STL10Classification
@@ -552,6 +553,7 @@ __all__ = [
     "SciRepEvalBiomimicryClassification",
     "SciRepEvalDRSMClassification",
     "SciRepEvalMeSHDescriptorsClassification",
+    "SkinLesionImageTextClassification",
     "SomethingSomethingV2Classification",
     "SpeechCommandsClassification",
     "SpokeNEnglishClassification",
