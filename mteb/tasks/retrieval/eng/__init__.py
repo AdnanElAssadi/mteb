@@ -450,6 +450,9 @@ from .open_video_description_retrieval import (
     OpenVideoDescriptionT2VRetrieval,
     OpenVideoDescriptionV2TRetrieval,
 )
+from .omni_wiki_retrieval import OmniWikiV2IRetrieval, OmniWikiV2TRetrieval
+from .open_video_same_subject_retrieval import OpenVideoSameSubjectVT2VRetrieval
+from .open_video_sound_effect_retrieval import OpenVideoSoundEffectVT2ARetrieval
 from .oven_it2it_retrieval import OVENIT2ITRetrieval
 from .oven_it2t_retrieval import OVENIT2TRetrieval
 from .panda70m_retrieval import (
@@ -1047,6 +1050,8 @@ __all__ = [
     "OmniWikiVT2IRetrieval",
     "OpenVideoDescriptionT2VRetrieval",
     "OpenVideoDescriptionV2TRetrieval",
+    "OpenVideoSameSubjectVT2VRetrieval",
+    "OpenVideoSoundEffectVT2ARetrieval",
     "Panda70MT2VARetrieval",
     "Panda70MT2VRetrieval",
     "Panda70MV2TRetrieval",

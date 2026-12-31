@@ -487,6 +487,8 @@ KNOWN_ISSUES: dict[str, list[str]] = {
         "PhotoThingSoundIT2ARetrieval",  # the same request is made about different photos, every pair is unique
         "SkinLesionImageTextClassification",  # short notes about different photos can be the same
         "MedicalLessonWikiQAVAT2TRetrieval",  # the same question is asked about different clips, every pair is unique
+        "OpenVideoSoundEffectVT2ARetrieval",  # the same request is made about different videos, every pair is unique
+        "OpenVideoSameSubjectVT2VRetrieval",  # the same request is made about different videos, every pair is unique
         "AfriMCQAIA2TEngRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIA2TRetrieval",  # each corpus is unique per language; options such as numbers and names recur across languages
         "AfriMCQAIT2TRetrieval",  # options recur across languages, and the same written question is asked about different photographs
@@ -1173,6 +1175,8 @@ KNOWN_ISSUES: dict[str, list[str]] = {
     "duplicate_video": [
         "DROIDVT2VRetrieval",  # one query video is used with several different instructions, every query is unique
         "WikimediaLandmarkVehicleVT2IRetrieval",  # up to six different requests about one video
+        "OpenVideoSoundEffectVT2ARetrieval",  # several requests about one video
+        "OpenVideoSameSubjectVT2VRetrieval",  # several requests about one video
         "ChinaOpenT2VRetrieval",  # same 1,092 videos evaluated once per language subset (zho-Hans/eng-Latn)
         "ChinaOpenV2TRetrieval",  # same 1,092 videos evaluated once per language subset (zho-Hans/eng-Latn)
         "ConViSBenchVT2VReranking",  # each anchor video is queried once per concept
