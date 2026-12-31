@@ -1,3 +1,4 @@
+from .acl_talks_retrieval import ACLTalksIT2VARetrieval
 from .acm_composed_audio_retrieval import ACMComposedAudioRetrieval
 from .activitynet_captions_retrieval import (
     ActivityNetCaptionsT2VRetrieval,
@@ -599,6 +600,7 @@ __all__ = [
     "TRECCOVID",
     "TRECDL2019",
     "TRECDL2020",
+    "ACLTalksIT2VARetrieval",
     "ACMComposedAudioRetrieval",
     "ADVANCEA2IRetrieval",
     "ADVANCEI2ARetrieval",
