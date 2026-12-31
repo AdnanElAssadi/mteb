@@ -367,6 +367,7 @@ from .macs import (
 )
 from .mars_vl_pairs import MarsVLPairsI2TRetrieval, MarsVLPairsT2IRetrieval
 from .mathlib_qr_retrieval import MathlibQRRetrieval
+from .medical_lesson_wiki_qa_retrieval import MedicalLessonWikiQAVAT2TRetrieval
 from .medical_qa_retrieval import MedicalQARetrieval
 from .memotion_i2t_retrieval import MemotionI2TRetrieval
 from .memotion_t2i_retrieval import MemotionT2IRetrieval
@@ -992,6 +993,7 @@ __all__ = [
     "MarsVLPairsI2TRetrieval",
     "MarsVLPairsT2IRetrieval",
     "MathlibQRRetrieval",
+    "MedicalLessonWikiQAVAT2TRetrieval",
     "MedicalQARetrieval",
     "MemBench",
     "MemGovern",
