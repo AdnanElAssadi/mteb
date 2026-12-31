@@ -444,7 +444,7 @@ from .omni_wiki_retrieval import (
     OmniWikiV2IRetrieval,
     OmniWikiV2TRetrieval,
     OmniWikiVT2IRetrieval,
-from .omni_wiki_retrieval import OmniWikiV2IRetrieval, OmniWikiV2TRetrieval
+)
 from .open_video_description_retrieval import (
     OpenVideoDescriptionT2VRetrieval,
     OpenVideoDescriptionV2TRetrieval,
@@ -526,7 +526,6 @@ from .siqa_retrieval import SIQA
 from .sketchy_i2i_retrieval import SketchyI2IRetrieval, SketchyI2IRetrievalV2
 from .skillret_retrieval import SkillRetRetrieval
 from .sop_i2i_retrieval import SOPI2IRetrieval, SOPMiniI2IRetrieval
-from .sop_i2i_retrieval import SOPI2IRetrieval
 from .sound_wiki_qa_retrieval import SoundWikiQAAT2TRetrieval
 from .sounding_earth import (
     SoundingEarthA2IRetrieval,
