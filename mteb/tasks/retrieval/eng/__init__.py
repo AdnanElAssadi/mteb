@@ -458,6 +458,7 @@ from .panda70m_retrieval import (
     Panda70MVA2TRetrieval,
 )
 from .photo_wiki_qa_retrieval import PhotoWikiQAIT2TRetrieval
+from .photo_thing_sound_it2a_retrieval import PhotoThingSoundIT2ARetrieval
 from .piqa_retrieval import PIQA
 from .quail_retrieval import Quail
 from .quora_retrieval import (
@@ -1050,6 +1051,7 @@ __all__ = [
     "Panda70MVA2TRetrieval",
     "PeerQA",
     "PhotoWikiQAIT2TRetrieval",
+    "PhotoThingSoundIT2ARetrieval",
     "ProceduralMemBench",
     "Quail",
     "QuoraRetrieval",
