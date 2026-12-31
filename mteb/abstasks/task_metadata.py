@@ -343,6 +343,7 @@ TaskCategory = Literal[
 49. ia2t: image+audio to text
 50. va2i: video+audio to image
 51. vt2i: video+text to image
+50. vt2i: video+text to image
 """
 
 _MODALITY_CODES: dict[str, str] = {
